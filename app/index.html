@@ -917,6 +917,18 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
 .wrow input[type=range]{accent-color:var(--amber)}
 .wset{border:1px solid var(--panel-line);border-radius:8px;padding:8px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px}
 .wset legend{padding:0 4px}
+.wmlay{display:flex;flex-wrap:wrap;gap:4px 14px}
+#wMarkSet .wmoff{opacity:.55}
+.wrow>.wlab{color:var(--ink-soft)}
+#kwDlg{width:min(560px,94vw)}#kwDlg textarea{width:100%;height:84px;min-height:60px;font:inherit;padding:8px 10px;border:1px solid var(--panel-line);border-radius:6px;background:var(--page);color:var(--ink);resize:vertical}
+#kwDlg input[type=text]{width:100%;margin-top:8px}.kwlab{display:block;color:var(--ink-soft);margin:12px 0 4px}.kwlab.small{font-size:13px}
+.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--panel-line);border-radius:999px;padding:2px 2px 2px 10px;background:var(--row-hover)}
+.kwchip.some{opacity:.55;border-style:dashed;cursor:pointer}.kwchip button{border:0;background:none;width:26px;height:26px;border-radius:50%;color:var(--ink-soft);padding:0}.kwchip button:hover{background:var(--panel-line)}
+.kwrec{border:1px solid var(--panel-line);border-radius:999px;padding:3px 10px;background:var(--panel)}.kwmix{margin:4px 0 0;font-size:13px}
+.th.haskw::before{content:'';position:absolute;right:5px;bottom:9px;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:2}
+#csDlg{width:min(1100px,96vw)}.csgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;margin-top:10px}.csform{display:flex;flex-direction:column;gap:10px}
+.csprev{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:420px}#csCanvas{max-width:100%;max-height:62vh;box-shadow:0 2px 10px rgba(0,0,0,.35);background:#fff}
+@media (max-width:760px){.csgrid{grid-template-columns:1fr}}
 .wchecks{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}
 .wnote{font-size:12px;color:var(--ink-soft);margin:-4px 0 0 126px}
 .end .grow{margin-right:auto;align-self:center}
@@ -1012,6 +1024,7 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
         <button class="mi" id="scoreBurst" data-f="sharp">Score burst</button>
         <button class="mi" id="autoBtn" data-f="sharp">Auto-pick sharpest…</button>
         <button class="mi" id="writeXmp" data-f="cull">Write ratings</button>
+        <button class="mi" id="kwOpen">Caption and keywords… <kbd>T</kbd></button>
         <button class="mi" id="moveRej" data-f="cull">Move picks and rejects…</button>
         <button class="mi" id="emptyRej" data-f="cull" hidden>Empty rejects to Recycle Bin…</button>
         <button class="mi" id="orgBtn" data-f="cull">Organize into lens folders…</button>
@@ -1113,7 +1126,7 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
       <button class="btn collapse" id="panelHide" aria-label="Hide sidebar" title="Hide sidebar">‹</button>
     </div>
     <div class="side-sort"><label class="tl" for="sortSel">Sort</label><select id="sortSel"><option value="name">File name</option><option value="time">Capture time – Oldest</option><option value="timeNew">Capture time – Newest</option><option value="burst">Sharpest first in each burst</option><option value="bsf" id="sortBsf">Bursts collapsed to their sharpest frame</option><option value="sharp">Sharpest first (whole folder)</option><option value="rating">Rating (best first)</option></select></div>
-    <div class="side-filter" id="sideFilter" hidden><label class="tl" for="fLens">Filter</label><button class="btn fclear" id="fClear" hidden title="Show photos from every lens, camera, and file type">Clear</button><select id="fLens" title="Show only photos taken with one lens"></select><select id="fCam" hidden title="Show only photos from one camera"></select><select id="fType" hidden title="Show only one kind of file"></select></div>
+    <div class="side-filter" id="sideFilter" hidden><label class="tl" for="fLens">Filter</label><button class="btn fclear" id="fClear" hidden title="Show photos from every lens, camera, and file type">Clear</button><select id="fLens" title="Show only photos taken with one lens"></select><select id="fCam" hidden title="Show only photos from one camera"></select><select id="fType" hidden title="Show only one kind of file"></select><select id="fKw" hidden title="Show only photos with one keyword"></select></div>
     <nav class="strip" id="strip" aria-label="Loaded photos"></nav>
     <section class="info" id="infoSec">
       <button class="info-toggle" id="infoToggle" aria-expanded="false" aria-controls="infoBody">Photo info <span class="chev">▸</span></button>
@@ -1222,7 +1235,7 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
         <div class="slabel">Edit and share</div>
         <button class="knob sharebtn eopen" id="editTab" aria-expanded="false" aria-controls="editPanel" title="Adjust: exposure, contrast, color, and more, in a panel to the right (open or close)"><span>Adjust</span></button>
         <div class="eopenrow"><button class="knob sharebtn eopen" id="cropTab" aria-expanded="false" aria-controls="editPanel" title="Crop and straighten, in a panel to the right (R)"><span>Crop</span></button><button class="knob sharebtn" id="undoBtn" disabled title="Undo the last crop or adjustment on this photo, one step at a time (Ctrl+Z)">Undo</button></div>
-        <button class="knob sharebtn" id="editInBtn" title="Edit in Photoshop, Topaz, DxO, Affinity or Luminar (Ctrl+E)">Edit in…</button>
+        <button class="knob sharebtn" id="editInBtn" title="Edit in Photoshop, Topaz, DxO, Affinity, Luminar or RAWmakase (Ctrl+E)">Edit in…</button>
         <button class="knob sharebtn" id="shareGal" title="Make a gallery page to email or post">Web gallery</button>
         <button class="knob sharebtn" id="shareSocial" title="Resize and crop copies for Instagram, Facebook, and the web">Social media</button>
       </div>
@@ -1318,7 +1331,7 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
 </dialog>
 
 <dialog id="webDlg">
-  <div style="display:flex;align-items:center;gap:12px"><h2 style="margin-right:auto">Export</h2><button class="btn" id="wSpeed" hidden title="How much of this computer FledgeView uses while it exports">Speed</button><button class="btn" id="galOpen" title="Make a shareable gallery page of your photos">Make a web gallery…</button></div>
+  <div style="display:flex;align-items:center;gap:12px"><h2 style="margin-right:auto">Export</h2><button class="btn" id="wSpeed" hidden title="How much of this computer FledgeView uses while it exports">Speed</button><button class="btn" id="csOpen" title="A printable PDF page of small photos">Contact sheet…</button><button class="btn" id="galOpen" title="Make a shareable gallery page of your photos">Make a web gallery…</button></div>
   <div class="wresume" id="wResume" hidden><span id="wResumeText"></span><button class="btn go" id="wResumeBtn">Resume</button><button class="btn" id="wFresh">Start fresh</button><button class="btn" id="wResumeX" aria-label="Dismiss">✕</button></div>
   <p class="sub">Finished copies for websites, social media, prints and editing, from one photo or many. Your originals are never changed.</p>
   <div class="webgrid">
@@ -1360,6 +1373,25 @@ html:not(.fvdesk) .deskonly,html.fvdesk .webonly{display:none}
         <div class="wrow"><label for="wText">Your text</label><input type="text" id="wText" placeholder="© Your Name"></div>
         <div class="wrow"><label for="wColor">Bar color</label><select id="wColor"><option value="dark">Dark gray</option><option value="black">Black</option><option value="light">Light gray</option></select></div>
         <div class="wrow"><label for="wTsize">Text size</label><select id="wTsize"><option value="xs">Extra small</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+      </fieldset>
+      <fieldset class="wset" id="wMarkSet">
+        <legend><label class="chk"><input type="checkbox" id="wmOn"> Watermark on the photo</label></legend>
+        <div class="wrow"><span class="wlab">Layout</span><div class="wmlay" role="radiogroup" aria-label="Watermark layout">
+          <label class="chk"><input type="radio" name="wmLayout" value="corner"> One corner</label>
+          <label class="chk"><input type="radio" name="wmLayout" value="tiled"> Tiled</label>
+          <label class="chk" title="PROOF in large letters across the photo: for client previews"><input type="radio" name="wmLayout" value="proof"> PROOF</label>
+        </div></div>
+        <div class="wrow" id="wmKindRow"><label for="wmKind">Show</label><select id="wmKind"><option value="text">Text</option><option value="logo">Your logo (PNG)</option></select><button class="btn" id="wmLogoBtn" hidden>Choose…</button></div>
+        <input type="file" id="wmLogoIn" accept="image/png,image/webp,image/svg+xml" hidden>
+        <div class="wrow" id="wmTextRow"><label for="wmText">Text</label><input type="text" id="wmText" maxlength="80" placeholder="Your copyright, from Name and ©"></div>
+        <p class="wnote" id="wmNote" hidden></p>
+        <div class="wrow" id="wmPosRow"><label for="wmPos">Corner</label><select id="wmPos"><option value="0">Top left</option><option value="1">Top middle</option><option value="2">Top right</option><option value="3">Middle left</option><option value="4">Centre</option><option value="5">Middle right</option><option value="6">Bottom left</option><option value="7">Bottom middle</option><option value="8">Bottom right</option></select></div>
+        <div class="wrow" id="wmAngleRow"><label for="wmAngle">Angle</label><input type="range" id="wmAngle" min="-45" max="45" step="5"><span class="tl" id="wmAngleV"></span></div>
+        <div class="wrow" id="wmGapRow"><label for="wmGap">Spacing</label><select id="wmGap"><option value="1">Tight</option><option value="2">Close</option><option value="3">Medium</option><option value="4">Loose</option><option value="5">Wide</option></select></div>
+        <div class="wrow"><label for="wmSize">Size</label><input type="range" id="wmSize" min="1" max="25" step="0.5"><span class="tl" id="wmSizeV"></span></div>
+        <div class="wrow"><label for="wmOpacity">Strength</label><input type="range" id="wmOpacity" min="5" max="100" step="5"><span class="tl" id="wmOpacityV"></span></div>
+        <div class="wrow" id="wmColorRow"><label for="wmColor">Colour</label><select id="wmColor"><option value="white">White</option><option value="black">Black</option><option value="auto">Auto (white or black to suit the photo)</option></select></div>
+        <label class="chk"><input type="checkbox" id="wmShadow"> Soft shadow, so it reads on any sky</label>
       </fieldset>
       <div class="wrow"><label for="wMeta">Metadata</label><select id="wMeta"><option value="none">Remove all</option><option value="nogps">Keep EXIF, remove location</option><option value="all">Keep EXIF and location</option></select></div>
       <p class="wnote">Removing location helps protect nest sites and sensitive species.</p>
@@ -1675,6 +1707,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
   <div class="end"><button class="btn" data-close>Cancel</button><button class="btn go" id="binGo">Send to Recycle Bin</button></div>
 </dialog>
 
+<dialog id="kwDlg" aria-labelledby="kwH">
+  <h2 id="kwH">Caption and keywords</h2>
+  <p class="sub" id="kwWho"></p>
+  <label for="kwCap" class="kwlab">Caption</label>
+  <textarea id="kwCap" rows="3" maxlength="2000"></textarea>
+  <p class="sub kwmix" id="kwCapMix" hidden></p>
+  <span class="kwlab">Keywords</span>
+  <div class="kwchips" id="kwChips"></div>
+  <p class="sub kwmix" id="kwMix" hidden>A dimmed keyword is on some of these photos, not all. Click it to put it on all of them.</p>
+  <input type="text" id="kwAdd" maxlength="200" placeholder="Add a keyword, then Enter (commas for several)" aria-label="Add a keyword" autocomplete="off">
+  <div id="kwRecentWrap" hidden><span class="kwlab small">Your recent keywords</span><div class="kwchips" id="kwRecent"></div></div>
+  <p class="sub" style="margin-top:10px">Kept in FledgeView, written to the .xmp sidecars of raw files (where Lightroom reads them), and into exported JPEGs and TIFFs unless Metadata is Remove all. Your originals are never changed.</p>
+  <div class="end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="kwSave">Save</button></div>
+</dialog>
+
+<dialog id="csDlg" aria-labelledby="csH">
+  <h2 id="csH">Contact sheet</h2>
+  <p class="sub">A printable page of small photos, saved as a PDF you can print or email.</p>
+  <div class="csgrid">
+    <div class="csform" id="csForm">
+      <div class="wrow"><label for="csWhich">Photos</label><select id="csWhich"></select></div>
+      <div class="wrow"><label for="csTitle">Title</label><input type="text" id="csTitle" maxlength="120"></div>
+      <div class="wrow"><label for="csPaper">Paper</label><select id="csPaper"><option value="letter">Letter</option><option value="a4">A4</option></select></div>
+      <div class="wrow"><label for="csOrient">Turned</label><select id="csOrient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+      <div class="wrow"><label for="csAcross">Across</label><input type="range" id="csAcross" min="2" max="8" step="1"><span class="tl" id="csAcrossV"></span></div>
+      <fieldset class="wset"><legend>Under each photo</legend>
+        <div class="wchecks">
+          <label class="chk"><input type="checkbox" data-cs="name"> File name</label>
+          <label class="chk"><input type="checkbox" data-cs="stars"> Stars and pick</label>
+          <label class="chk"><input type="checkbox" data-cs="date"> Date and time</label>
+          <label class="chk"><input type="checkbox" data-cs="camera"> Camera settings</label>
+          <label class="chk"><input type="checkbox" data-cs="caption"> Caption</label>
+          <label class="chk"><input type="checkbox" data-cs="num"> Number (1, 2, 3…)</label>
+        </div>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="csFooter"> Footer: your Name and © and page numbers</label>
+    </div>
+    <div class="csprev"><canvas id="csCanvas" width="10" height="10" aria-label="Preview of the first page"></canvas><p class="sub" id="csInfo"></p></div>
+  </div>
+  <div class="impprog wprog" id="csProg" hidden><div class="impbar"><span id="csBarFill"></span></div></div>
+  <div class="end"><span class="tl grow" id="csStatus" role="status"></span><button class="btn" id="csShow" hidden>Show file</button><button class="btn" data-close>Close</button><button class="btn go" id="csGo">Save PDF</button></div>
+</dialog>
+
 <dialog id="keepDlg">
   <h2>Keeper analytics</h2>
   <p class="sub" id="keepSub"></p>
@@ -1756,7 +1831,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
           <li><strong>Edit and share:</strong> <strong>Adjust</strong>, <strong>Crop</strong> with <strong>Undo</strong> beside it, <strong>Edit in…</strong> (desktop program), <strong>Web gallery</strong>, and <strong>Social media</strong>.</li>
           <li><strong>Export presets</strong> live in the Export window. The <strong>Built in</strong> ones: <strong>Web JPEGs of my picks</strong> (2048 px, sharpened for screens, without location, into <strong>_web</strong>), <strong>Full-size JPEGs of everything</strong> (into <strong>_jpeg</strong>), and <strong>16-bit TIFFs of my picks</strong> (desktop program, into <strong>_tiff</strong>). In the desktop program, raw files are made from the raw with each photo’s Quick finish, a few at a time as <strong>Speed</strong> allows. FledgeView doesn’t open those folders as photos.</li>
           <li><strong>Speed</strong> (desktop program, View menu): <strong>Full speed</strong> uses every core, <strong>Balanced</strong> (the default) leaves a couple free so other programs stay responsive, <strong>Light</strong> uses half. Advanced sets an exact number of cores.</li>
-          <li><strong>Edit in…</strong> (desktop program, <kbd>Ctrl</kbd>+<kbd>E</kbd>) sends the photo you’re on to Photoshop, Topaz, DxO, Affinity, Luminar, or any editing program you choose with <strong>Add a program</strong>. Choose once per program what it gets: the <strong>raw file</strong> (it develops the raw its own way) or a <strong>16-bit TIFF with your edits</strong> (your crop and Quick finish, with the camera data). The file goes into an <strong>_edits</strong> folder beside the photo; the original is never changed. Whatever the program saves in _edits shows up here beside the original when you come back to FledgeView. If a program saves somewhere else, set its save or export folder to _edits. Organize and Move picks and rejects leave _edits alone.</li>
+          <li><strong>Edit in…</strong> (desktop program, <kbd>Ctrl</kbd>+<kbd>E</kbd>) sends the photo you’re on to Photoshop, Topaz, DxO, Affinity, Luminar, RAWmakase, or any editing program you choose with <strong>Add a program</strong>. Choose once per program what it gets: the <strong>raw file</strong> (it develops the raw its own way) or a <strong>16-bit TIFF with your edits</strong> (your crop and Quick finish, with the camera data). The file goes into an <strong>_edits</strong> folder beside the photo; the original is never changed. Whatever the program saves in _edits shows up here beside the original when you come back to FledgeView. If a program saves somewhere else, set its save or export folder to _edits. Organize and Move picks and rejects leave _edits alone.</li>
         </ul>
       </section>
       <section data-g="Review tools">
@@ -1787,6 +1862,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
           <li><strong>Bursts:</strong> frames shot within half a second of each other are grouped, shown by a colored bar under the thumbnails. Each frame is labeled compared with the sharpest one in its burst: <strong>Best</strong>, then a percentage (green from 90%, which the eye can’t tell apart from the best). It’s a comparison, not a verdict: a sharp subject on a soft background is exactly what a wide aperture is for. On Sony files straight from the camera, sharpness is measured at the focus point (usually the eye). Other files, including most exports, are measured across the whole frame, so a busy background or foreground can outscore your subject; their labels show <strong>≈</strong> (about) and are dimmer, as a rough guide. <strong>Best</strong> is where to look first; the keeper is always your call.</li>
           <li><strong>Auto-pick sharpest</strong> scores every burst and picks the frames nearly as sharp as the best one. It never rejects anything unless you turn that option on, and it leaves photos you’ve already rated alone.</li>
           <li class="deskonly"><strong>Empty rejects to Recycle Bin…</strong> (desktop, after Move picks and rejects) sends each <code>_rejects</code> folder to the Recycle Bin, where Restore brings it back.</li>
+          <li><strong>Caption and keywords…</strong> (<kbd>T</kbd>) adds a caption and keywords to the photo showing, or to every selected photo. Raw files get them in their .xmp sidecars, where Lightroom reads them; exports carry them unless Metadata is Remove all. The Filter list can then show one keyword, or the photos with none.</li>
           <li><strong>Move picks and rejects…</strong> moves picks into a <code>_picks</code> folder and rejects into <code>_rejects</code>, next to your originals. Choose <strong>Picks and rejects</strong>, <strong>Rejects only</strong> (keepers stay where they are), or <strong>Picks only</strong>. Run it again after changing your mind, and photos move back. Nothing is ever deleted: once you’re sure, delete <code>_rejects</code> yourself in File Explorer or Finder, which sends it to the Recycle Bin or Trash.</li>
           <li><strong>Import</strong> (the first button in the toolbar) copies a card into your main photo folder, organized the way you choose: <code>date / lens</code> by default, or year, month, and day, lens first, a shoot name, or your own <strong>Custom</strong> pattern using words like <code>{year}</code>, <code>{date}</code>, <code>{lens}</code>, <code>{camera}</code>, and <code>{shoot}</code>. A live example shows where photos will go. Teleconverter shots can get their own subfolder, and sidecars travel with their photos. Choose the card and your main folder, check the plan, then click Import. Tick <strong>Backup</strong> and choose a second folder (ideally on another drive) to write a verified second copy at the same time. Every copy is checked, photos already imported are skipped, and the card is never changed. Then cull the new folders and import them into Lightroom when you’re ready. At the top, <strong>What do you want from this card?</strong>: <strong>Just bring them in</strong> (copy only), <strong>Bring them in and cull</strong> (opens them; at the last photo FledgeView offers an export preset for your picks), or <strong>Bring them in and make files</strong> (runs an export preset on all of them right after copying). In the desktop program, a card going in, or already in when FledgeView starts, shows a bar with <strong>Import…</strong>, <strong>Choose on the card</strong>, <strong>View on the card</strong> and <strong>Not now</strong>.</li>
           <li><strong>Grid</strong> (G, the Grid button beside 4-up, or View ▾ → Grid) shows whatever is open the same way as Choose on the card below, filtered as the viewer is, with Export, Move picks and rejects and Write ratings at the bottom; Done goes back to the viewer on the photo you were on.</li>
@@ -1976,7 +2052,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
   <h2 id="eiH">Edit in…</h2>
   <p class="sub" id="eiFile"></p>
   <div class="eilist" id="eiList" role="radiogroup" aria-label="Editing program"></div>
-  <p class="sub" id="eiNone" hidden>None of the editing programs FledgeView knows (Photoshop, Topaz, DxO, Affinity, Luminar) were found on this computer. Choose yours with <strong>Add a program</strong>.</p>
+  <p class="sub" id="eiNone" hidden>None of the editing programs FledgeView knows (Photoshop, Topaz, DxO, Affinity, Luminar, RAWmakase) were found on this computer. Choose yours with <strong>Add a program</strong>.</p>
   <p class="einote" id="eiNote"></p>
   <div class="end"><button class="btn" id="eiAdd" style="margin-right:auto" title="Choose any editing program on this computer">Add a program…</button><button class="btn" data-close>Cancel</button><button class="btn go" id="eiGo">Open</button></div>
 </dialog>
@@ -2161,7 +2237,7 @@ const FEATURES = [
   ['stats', 'Folder stats', 'Charts of the focal lengths, ISOs, shutter speeds, and lenses you use.'],
   ['web', 'Export for web', 'Resizes finished photos for the web, with an optional info bar under each one.'],
 ];
-const WEB_DEF = { src: 'current', size: '2000', custom: 2000, fmt: 'jpeg', q: 85, sharp: '0.35', bar: true, fields: { camera: true, lens: true, focal: true, reach: true, shutter: true, aperture: true, iso: true, date: false, dist: false }, text: '', color: 'dark', tsize: 'm', meta: 'none', shape: 'orig', framed: false, grid: true, suffix: '_web', pattern: '{name}_web', seqStart: 1, seqDigits: '3', allShapes: { '4x5': true, '3x4': true, '1x1': true, '9x16': true, '191x1': true, '16x9': true }, allBar: { '4x5': false, '3x4': false, '1x1': false, '9x16': false, '191x1': true, '16x9': true }, allFolders: true, allCur: '4x5' };
+const WEB_DEF = { src: 'current', size: '2000', custom: 2000, fmt: 'jpeg', q: 85, sharp: '0.35', bar: true, fields: { camera: true, lens: true, focal: true, reach: true, shutter: true, aperture: true, iso: true, date: false, dist: false }, text: '', color: 'dark', tsize: 'm', meta: 'none', shape: 'orig', framed: false, grid: true, suffix: '_web', pattern: '{name}_web', seqStart: 1, seqDigits: '3', allShapes: { '4x5': true, '3x4': true, '1x1': true, '9x16': true, '191x1': true, '16x9': true }, allBar: { '4x5': false, '3x4': false, '1x1': false, '9x16': false, '191x1': true, '16x9': true }, allFolders: true, allCur: '4x5', wm: { on: false, layout: 'corner', kind: 'text', text: '', pos: 8, color: 'white', shadow: true, angle: 30, gap: 3, size: { corner: 3, tiled: 3, proof: 10 }, opacity: { corner: 60, tiled: 20, proof: 25 } } };
 const DEF = { features: { cull: true, bursts: true, sharp: true, peak: true, blink: true, af: true, stats: true, web: true }, burstGap: 0.5, advance: false, peakPct: 8, size: 100, web: JSON.parse(JSON.stringify(WEB_DEF)), autoPct: 90, autoRej: false, autoKeep: true };
 let S = DEF;
 try {
@@ -2204,6 +2280,13 @@ function safeStore(key, str, critical) {
 }
 const saveCull = () => { clearTimeout(cullTimer); cullTimer = setTimeout(() => safeStore('chimp-cull', JSON.stringify(CULL), true), 300); };
 const cullOf = it => CULL[it.key] || { r: 0, f: 0 };
+/* caption and keywords (0.9.97): { c: caption, k: [keywords] }, set in Caption and keywords or found in a photo's .xmp */
+let KWS = {};
+try { KWS = JSON.parse(localStorage.getItem('chimp-kw') || '{}') || {}; } catch {}
+let kwTimer;
+const saveKw = () => { clearTimeout(kwTimer); kwTimer = setTimeout(() => safeStore('chimp-kw', JSON.stringify(KWS), true), 300); };
+const kwOf = it => { const w = it && KWS[it.key]; return w && typeof w === 'object' ? { c: typeof w.c === 'string' ? w.c : '', k: Array.isArray(w.k) ? w.k.filter(x => typeof x === 'string') : [] } : null; };
+const hasWords = w => !!(w && (w.c || w.k.length));
 
 const state = { items: [], view: [], idx: -1, disp: 0, token: 0, rows: [], allTags: false,
   show: { blink: false, peak: false, af: true, compare: false }, filter: 'all', roots: new Set(), bursts: [] };
@@ -2278,15 +2361,20 @@ function applyFoundRating(it, r) {
   return true;
 }
 async function readSidecarRatings(fresh) {
+  let words = 0;
   for (const it of fresh) {
     const sc = it._side;
-    if (!sc || !untouched(it)) continue;
+    const needR = untouched(it), needK = !KWS[it.key];
+    if (!sc || (!needR && !needK)) continue;
     try {
       const t = await sc.text();
       const m = t.match(/xmp:Rating\s*=\s*"(-?\d)"/) || t.match(/<xmp:Rating>\s*(-?\d)\s*<\/xmp:Rating>/);
-      if (m) applyFoundRating(it, m[1]);
+      if (m && needR) applyFoundRating(it, m[1]);
+      const w = needK ? xmpWords(t) : null;   // keywords and a caption Lightroom (or FledgeView) wrote
+      if (w) { KWS[it.key] = w; words++; }
     } catch {}
   }
+  if (words) { saveKw(); refreshFilterOptions(); state.items.forEach(x => x.el && paintThumb(x)); }
 }
 function setLoadedButtons(v) {
   $('clearAll').disabled = $('statsBtn').disabled = $('csvBtn').disabled = $('csvDlBtn').disabled = $('keepBtn').disabled = !v;
@@ -2407,7 +2495,9 @@ let eiFound = null, eiBusy = false, eiShown = [];
 const eiWatch = new Map();   // photo folder handle -> { root, home }
 /* the raw file to send: the photo itself, or the raw of a RAW + JPEG pair */
 const eiRawOf = it => RAW.has(it.ext) ? it : (it.raw && it.raw.handle && RAW.has(extOf(it.raw.name)) ? it.raw : null);
-const eiSendOf = ed => { const v = eiPrefs().send[ed.id]; return v === 'raw' || v === 'tiff' ? v : ed.send === 'raw' ? 'raw' : 'tiff'; };
+/* what a program gets: 'raw' (a copy in _edits), 'tiff', or 'original' (the photo itself, for programs like RAWmakase that never change it) */
+const eiOwn = ed => ed.send === 'original' ? 'original' : 'raw';
+const eiSendOf = ed => { const v = eiPrefs().send[ed.id]; return v === eiOwn(ed) || v === 'tiff' ? v : ed.send === 'tiff' ? 'tiff' : eiOwn(ed); };
 async function eiPrograms() {
   if (!eiFound) { try { eiFound = await window.FV_DESKTOP.editors() || []; } catch { eiFound = []; } }
   const all = eiFound.map(e => ({ ...e }));
@@ -2421,7 +2511,8 @@ function eiExplain() {
   if (!it || !ed) { $('eiNote').textContent = ''; return; }
   const stem = (raw || it).name.replace(/\.[^.]+$/, '');
   let t;
-  if (raw && eiSendOf(ed) === 'tiff') t = `${ed.name} gets a 16-bit TIFF with your crop and Quick finish, ${stem}-Edit.tif, in an _edits folder beside the photo. Save it there and it shows up here beside the original.`;
+  if (eiSendOf(ed) === 'original' || (!raw && ed.send === 'original')) t = `${ed.name} opens ${(raw || it).name} itself and keeps its edits in its own catalog, without changing the photo. Your crop and Quick finish stay in FledgeView. Exports you save into this folder show up here.`;
+  else if (raw && eiSendOf(ed) === 'tiff') t = `${ed.name} gets a 16-bit TIFF with your crop and Quick finish, ${stem}-Edit.tif, in an _edits folder beside the photo. Save it there and it shows up here beside the original.`;
   else if (raw) t = `${ed.name} gets a copy of ${raw.name} in an _edits folder beside the photo and develops it its own way, so your crop and Quick finish stay in FledgeView. What it saves in _edits shows up here beside the original.`;
   else t = `${ed.name} gets a copy of ${it.name} in an _edits folder beside it. Save it there and it shows up here beside the original.` + (editOf(it) ? ' Your crop and Quick finish stay in FledgeView; the copy is the original photo.' : '');
   $('eiNote').textContent = t;
@@ -2439,7 +2530,7 @@ async function eiRender() {
     if (raw) {
       const sel = document.createElement('select'); sel.setAttribute('aria-label', `What ${ed.name} gets`);
       sel.title = 'Choose once for this program; FledgeView remembers it';
-      for (const [v, label] of [['raw', 'Raw file'], ['tiff', '16-bit TIFF with your edits']]) { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); }
+      for (const [v, label] of [eiOwn(ed) === 'original' ? ['original', 'The raw file itself'] : ['raw', 'Raw file'], ['tiff', '16-bit TIFF with your edits']]) { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); }
       sel.value = eiSendOf(ed);
       sel.onchange = () => { p.send[ed.id] = sel.value; saveS(); r.checked = true; eiExplain(); };
       row.append(sel);
@@ -2456,7 +2547,7 @@ async function eiRender() {
 }
 async function openEditIn() {
   const it = cur(); if (!it) return;
-  if (!deskHas('editIn')) { toast('Edit in Photoshop, Topaz, DxO, Affinity or Luminar: in the FledgeView desktop program.'); return; }
+  if (!deskHas('editIn')) { toast('Edit in Photoshop, Topaz, DxO, Affinity, Luminar or RAWmakase: in the FledgeView desktop program.'); return; }
   const src = eiRawOf(it) || it;
   if (!src.handle || !src.dir) { toast('Open this photo\u2019s folder with Open folder first, so its edits can be saved beside it.'); return; }
   $('eiFile').textContent = it.raw && src === it.raw ? `${it.name} (its raw file, ${src.name})` : it.name;
@@ -2480,15 +2571,16 @@ $('eiAdd').onclick = async () => {
 };
 $('eiGo').onclick = async () => {
   const it = cur(), ed = eiPicked(); if (!it || !ed || eiBusy) return;
-  const raw = eiRawOf(it), src = raw || it, send = raw ? eiSendOf(ed) : 'raw';
-  eiBusy = true; $('eiGo').disabled = true; $('eiGo').textContent = send === 'tiff' ? 'Making the TIFF\u2026' : 'Copying\u2026';
+  const raw = eiRawOf(it), src = raw || it, send = raw ? eiSendOf(ed) : eiOwn(ed);
+  eiBusy = true; $('eiGo').disabled = true; $('eiGo').textContent = send === 'tiff' ? 'Making the TIFF\u2026' : send === 'original' ? 'Opening\u2026' : 'Copying\u2026';
   try {
     const r = await window.FV_DESKTOP.editIn(src.handle, ed, { send, edit: send === 'tiff' ? (editOf(it) || {}) : {} });
     const p = eiPrefs(); p.last = ed.id; saveS();
     eiWatch.set(src.dir, { root: it.root, home: it.zone ? it.home : src.dir });
     $('eiDlg').close();
     await eiRefresh(true);
-    toast(r.made === 'tiff' ? `Opening ${r.name} in ${ed.name}. Save it there, and it shows up here beside the original.`
+    toast(r.made === 'original' ? `Opening ${r.name} in ${ed.name}. It keeps its edits in its own catalog; the photo isn’t changed.`
+      : r.made === 'tiff' ? `Opening ${r.name} in ${ed.name}. Save it there, and it shows up here beside the original.`
       : `Opening ${r.name} in ${ed.name}${r.made === 'reused' ? ', the copy already in _edits with your earlier work on it' : ''}. What it saves in _edits shows up here beside the original.`);
   } catch (e) { toast(`Couldn\u2019t open it in ${ed.name}: ${(e && e.message) || e}`); }
   finally { eiBusy = false; $('eiGo').textContent = 'Open'; eiExplain(); }
@@ -2508,9 +2600,9 @@ async function eiScan(dir, w, d, rel, raws, fresh) {
     if (have.file.lastModified === file.lastModified && have.file.size === file.size) continue;
     const nk = keyOf(file);   // saved over in the other program: show the new version
     if (nk !== have.key) {
-      for (const store of [CULL, EDITS, SHARP]) if (store[have.key] != null) { store[nk] = store[have.key]; delete store[have.key]; }
+      for (const store of [CULL, EDITS, SHARP, KWS]) if (store[have.key] != null) { store[nk] = store[have.key]; delete store[have.key]; }
       if (SEEN.has(have.key)) { SEEN.delete(have.key); SEEN.add(nk); saveSeen(); }
-      have.key = nk; saveCull(); saveEdits(); saveSharp();
+      have.key = nk; saveCull(); saveEdits(); saveSharp(); saveKw();
     }
     if (have.thumb) URL.revokeObjectURL(have.thumb); if (have.thumbHi) URL.revokeObjectURL(have.thumbHi);
     Object.assign(have, { file, handle: en, thumb: null, thumbHi: null, cache: null, meta: null, metaP: null, prev: null });
@@ -2550,6 +2642,7 @@ const plPrefs = () => (S.plans && typeof S.plans === 'object') ? S.plans : (S.pl
 /* every folder a preset has made files in stays recognized, even after that preset is deleted or renamed */
 function planFolders() {
   const pr = plPrefs(), f = new Set(PLAN_BUILTIN.map(p => p.folder));
+  f.add('_proofs');
   for (const p of pr.custom || []) if (p.folder) f.add(p.folder);
   for (const x of pr.used || []) f.add(x);
   for (const p of Array.isArray(S.presets) ? S.presets : []) if (p && p.s && p.s.out === 'preset' && p.s.folder) f.add(p.s.folder);
@@ -2574,7 +2667,8 @@ async function deskRun(jobs, o, onProgress) {
         await getMeta(j.it);
         if (j.byProgram) {
           await window.FV_DESKTOP.planRender(j.src.handle, { out: joinPath(j.dirPath, j.name), fmt: o.fmt, size, quality: o.q, sharpen,
-            edit: editOf(j.it) || {}, orient: j.src === j.it ? (j.it.orient || 1) : 1, meta: o.meta, ...(rightsFor(j.it.meta) || {}) });
+            edit: editOf(j.it) || {}, orient: j.src === j.it ? (j.it.orient || 1) : 1, meta: o.meta, ...(rightsFor(j.it.meta) || {}), mark: o.wm && o.wm.on ? await markForProgram(j.it, o.wm) : null,
+            words: kwOf(j.it) ? { caption: kwOf(j.it).c, keywords: kwOf(j.it).k } : null });
         } else {
           const r = await exportOne(j.it, { ...o, fmt: 'jpeg' }, { raw: false });
           const w = await (await j.dirHandle.getFileHandle(j.name, { create: true })).createWritable(); await w.write(r.blob); await w.close();
@@ -3057,7 +3151,7 @@ $('clearAll').onclick = () => {
   metaQ.length = 0; thumbQueue.length = 0; hiQ.length = 0; lru.length = 0; lcHide();
   releaseCaches();
   $('strip').innerHTML = ''; $('gridCount').textContent = ''; $('sidePath').hidden = true; if (state.sel) { state.sel.clear(); refreshSel(); }
-  state.lensF = state.camF = state.typeF = ''; refreshFilterOptions();
+  state.lensF = state.camF = state.typeF = state.kwF = ''; refreshFilterOptions();
   panes.forEach(clearPane);
   /* the edit and Lens tools layers sit over the photo; hide and empty them too */
   state.viewEdits = false; editBase = null; editGeo = null;
@@ -4552,6 +4646,7 @@ function paintThumb(it) {
   { const er = EDITS[it.key]; if (er && hasEdit(er)) { const k = editKind(er); add('ed', k.label).title = k.tip; } }
   { const xf = expoFlag(it); if (xf) add('xp ' + xf, xf === 'over' ? 'Over' : 'Under').title = expoText(it); }
   b.classList.toggle('msel', !!(state.sel && state.sel.has(it.key)));
+  { const w = kwOf(it), on = !!(w && w.k.length); b.classList.toggle('haskw', on); b.title = it.name + (on ? '\nKeywords: ' + w.k.join(', ') : ''); }
   if (on('bursts') && it.burst) {
     add('bbar b' + (it.burst.id % 2), '');
     if (bsfOn() && it.burst.size > 1) {
@@ -4853,6 +4948,26 @@ const dcBlock = rt => `  <rdf:Description rdf:about="" xmlns:dc="${DC_NS}">`
   + (rt.creator ? `<dc:creator><rdf:Seq><rdf:li>${xEsc(rt.creator)}</rdf:li></rdf:Seq></dc:creator>` : '')
   + (rt.copyright ? `<dc:rights><rdf:Alt><rdf:li xml:lang="x-default">${xEsc(rt.copyright)}</rdf:li></rdf:Alt></dc:rights>` : '')
   + '</rdf:Description>\n';
+const wordsBlock = w => `  <rdf:Description rdf:about="" xmlns:dc="${DC_NS}">`
+  + (w.k.length ? `<dc:subject><rdf:Bag>${w.k.map(k => `<rdf:li>${xEsc(k)}</rdf:li>`).join('')}</rdf:Bag></dc:subject>` : '')
+  + (w.c ? `<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${xEsc(w.c)}</rdf:li></rdf:Alt></dc:description>` : '')
+  + '</rdf:Description>\n';
+/* puts your caption and keywords into an XMP packet, replacing the keywords (and Lightroom's keyword tree) and caption there */
+function withWords(text, w) {
+  let t = text.replace(/[ \t]*<dc:subject>[\s\S]*?<\/dc:subject>\s*/g, '').replace(/[ \t]*<dc:description>[\s\S]*?<\/dc:description>\s*/g, '')
+    .replace(/[ \t]*<lr:hierarchicalSubject>[\s\S]*?<\/lr:hierarchicalSubject>\s*/g, '').replace(/[ \t]*<dc:(?:subject|description)\/>\s*/g, '');
+  t = t.split(`  <rdf:Description rdf:about="" xmlns:dc="${DC_NS}"></rdf:Description>\n`).join('');
+  if (!/<\/rdf:RDF>/.test(t)) throw new Error('Unrecognized sidecar');
+  return hasWords(w) ? t.replace(/[ \t]*<\/rdf:RDF>/, wordsBlock(w) + ' </rdf:RDF>') : t;
+}
+const xUnesc = v => v.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
+/* the keywords and caption in a sidecar, or null when it has neither */
+function xmpWords(t) {
+  const sub = t.match(/<dc:subject>([\s\S]*?)<\/dc:subject>/), des = t.match(/<dc:description>[\s\S]*?<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/);
+  const k = sub ? [...sub[1].matchAll(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g)].map(m => xUnesc(m[1]).trim()).filter(Boolean) : [];
+  const c = des ? xUnesc(des[1]).trim() : '';
+  return k.length || c ? { c, k: [...new Set(k)].slice(0, 200) } : null;
+}
 /* puts your name and copyright into an XMP packet, replacing any dc:creator and dc:rights already there */
 function withRights(text, rt) {
   if (!rt) return text;
@@ -4863,10 +4978,10 @@ function withRights(text, rt) {
   return t.replace(/[ \t]*<\/rdf:RDF>/, dcBlock(rt) + ' </rdf:RDF>');
 }
 /* an XMP APP1 segment for a JPEG, holding just your name and copyright */
-function xmpSeg(rt) {
+function xmpSeg(rt, w) {
   const enc = new TextEncoder();
   const head = enc.encode('http://ns.adobe.com/xap/1.0/\u0000');
-  const body = enc.encode(`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="FledgeView">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n${dcBlock(rt)} </rdf:RDF>\n</x:xmpmeta>\n<?xpacket end="w"?>`);
+  const body = enc.encode(`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="FledgeView">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n${rt ? dcBlock(rt) : ''}${w ? wordsBlock(w) : ''} </rdf:RDF>\n</x:xmpmeta>\n<?xpacket end="w"?>`);
   const n = 2 + head.length + body.length, seg = new Uint8Array(2 + n);
   seg.set([0xFF, 0xE1, n >> 8, n & 255], 0); seg.set(head, 4); seg.set(body, 4 + head.length);
   return seg;
@@ -4908,6 +5023,94 @@ $('rtSave').onclick = () => {
 $('wRightsBtn').onclick = $('impRightsBtn').onclick = openRights;
 syncRights();
 
+/* ---------- Caption and keywords window (0.9.97; T) ----------
+   For the selected photos (or the one showing). A keyword on only some of them shows dimmed; clicking it puts it on all.
+   Saving keeps them in FledgeView (KWS), writes them to raw files' .xmp sidecars (dc:subject, dc:description, the fields
+   Lightroom reads) when the folder can be written, and they go into exports with the camera data. */
+let kwT = [], kwSt = null;
+function kwTargets() {
+  const sel = state.sel && state.sel.size ? state.view.filter(i => state.sel.has(i.key)) : [];
+  return sel.length ? sel : (cur() ? [cur()] : []);
+}
+function openKw() {
+  closeMenus();
+  if (document.querySelector('dialog[open]')) return;
+  kwT = kwTargets(); if (!kwT.length) return toast('Open some photos first.');
+  const n = kwT.length, caps = kwT.map(it => (kwOf(it) || { c: '' }).c), counts = new Map();
+  for (const it of kwT) for (const k of new Set((kwOf(it) || { k: [] }).k)) counts.set(k, (counts.get(k) || 0) + 1);
+  const capSet = new Set(caps);
+  kwSt = { n, counts, mixedCap: capSet.size > 1, capTouched: false };
+  $('kwWho').textContent = n === 1 ? kwT[0].name : `${n.toLocaleString()} photos selected. What you add goes on all ${n.toLocaleString()}; what you remove comes off all of them.`;
+  $('kwCap').value = capSet.size === 1 ? caps[0] : '';
+  $('kwCap').placeholder = capSet.size > 1 ? 'These photos have different captions' : 'Who, what and where';
+  $('kwCapMix').hidden = capSet.size <= 1;
+  $('kwCapMix').textContent = `${caps.filter(Boolean).length} of the ${n} have a caption, and they differ. Typing here replaces the caption on all ${n}.`;
+  $('kwAdd').value = '';
+  kwPaint();
+  $('kwDlg').showModal(); setTimeout(() => $('kwAdd').focus(), 30);
+}
+const kwFind = (map, k) => { const l = k.toLowerCase(); for (const x of map.keys()) if (x.toLowerCase() === l) return x; return null; };
+function kwAddWords(text) {
+  for (let k of String(text).split(/[,;\n]/)) {
+    k = rClean(k, 100); if (!k) continue;
+    const have = kwFind(kwSt.counts, k);
+    if (have) kwSt.counts.set(have, kwSt.n); else kwSt.counts.set(k, kwSt.n);
+  }
+}
+function kwPaint() {
+  const box = $('kwChips'); box.innerHTML = ''; let some = false;
+  for (const [k, c] of kwSt.counts) {
+    const chip = document.createElement('span'); chip.className = 'kwchip' + (c < kwSt.n ? ' some' : '');
+    const lab = document.createElement('span'); lab.textContent = k; chip.append(lab);
+    if (c < kwSt.n) {
+      some = true; chip.title = `On ${c} of ${kwSt.n}. Click to put it on all.`; chip.tabIndex = 0; chip.setAttribute('role', 'button');
+      const all = () => { kwSt.counts.set(k, kwSt.n); kwPaint(); };
+      chip.onclick = e => { if (!e.target.closest('button')) all(); };
+      chip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); all(); } };
+    }
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', `Remove ${k}`);
+    x.onclick = () => { kwSt.counts.delete(k); kwPaint(); };
+    chip.append(x); box.append(chip);
+  }
+  if (!kwSt.counts.size) { const e = document.createElement('span'); e.className = 'sub'; e.textContent = 'None yet.'; box.append(e); }
+  $('kwMix').hidden = !some;
+  const rec = $('kwRecent'); rec.innerHTML = '';
+  for (const k of (Array.isArray(S.kwRecent) ? S.kwRecent : []).filter(k => { const h = kwFind(kwSt.counts, k); return !h || kwSt.counts.get(h) < kwSt.n; }).slice(0, 14)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kwrec'; b.textContent = '+ ' + k; b.setAttribute('aria-label', `Add ${k}`);
+    b.onclick = () => { kwAddWords(k); kwPaint(); $('kwAdd').focus(); };
+    rec.append(b);
+  }
+  $('kwRecentWrap').hidden = !rec.children.length;
+}
+$('kwOpen').onclick = openKw;
+$('kwCap').oninput = () => { kwSt.capTouched = true; };
+$('kwAdd').onkeydown = e => {
+  if (e.key === 'Enter') { e.preventDefault(); if ($('kwAdd').value.trim()) { kwAddWords($('kwAdd').value); $('kwAdd').value = ''; kwPaint(); } else $('kwSave').click(); }
+  else if (e.key === ',' ) { e.preventDefault(); kwAddWords($('kwAdd').value); $('kwAdd').value = ''; kwPaint(); }
+};
+$('kwSave').onclick = async () => {
+  if ($('kwAdd').value.trim()) { kwAddWords($('kwAdd').value); $('kwAdd').value = ''; }
+  const n = kwSt.n, full = [...kwSt.counts].filter(([, c]) => c === n).map(([k]) => k);
+  const cap = String($('kwCap').value).replace(/\s+/g, ' ').trim().slice(0, 2000), setCap = kwSt.capTouched || !kwSt.mixedCap;
+  const added = [];
+  for (const it of kwT) {
+    const old = kwOf(it) || { c: '', k: [] };
+    const k = old.k.filter(x => kwSt.counts.has(x));
+    for (const x of full) if (!k.includes(x)) { k.push(x); if (!old.k.includes(x)) added.push(x); }
+    KWS[it.key] = { c: setCap ? cap : old.c, k };
+  }
+  S.kwRecent = [...new Set([...full.filter(x => added.includes(x)), ...(Array.isArray(S.kwRecent) ? S.kwRecent : [])])].slice(0, 30); saveS();
+  saveKw(); $('kwDlg').close();
+  kwT.forEach(it => it.el && paintThumb(it)); refreshFilterOptions(); if (state.kwF) rebuildView(cur());
+  /* raw files: into their .xmp sidecars, where Lightroom reads them */
+  let wrote = 0, failed = 0;
+  for (const it of kwT) {
+    if (!SIDECAR.has(extOf(it.name)) || !it.dir || !it.dir.getFileHandle) continue;
+    try { if (rightsOn() && !it.meta) { try { await getMeta(it); } catch {} } await writeSidecar(it, undefined, true); wrote++; } catch { failed++; }
+  }
+  toast(`Saved for ${n === 1 ? kwT[0].name : n.toLocaleString() + ' photos'}.` + (wrote ? ` Written to ${wrote.toLocaleString()} .xmp sidecar${wrote === 1 ? '' : 's'} for Lightroom.` : '') + (failed ? ` ${failed} sidecar${failed === 1 ? '' : 's'} couldn’t be written.` : ''));
+};
+
 const xmpNew = r => `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="FledgeView">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -4931,6 +5134,7 @@ async function writeSidecar(it, rt, noRating) {
     else throw new Error('Unrecognized sidecar');
   } else out = xmpNew(noRating ? null : r);
   out = withRights(out, rt === undefined ? rightsFor(it.meta) : rt);
+  { const w = kwOf(it); if (w) out = withWords(out, w); }
   const w = await fh.createWritable(); await w.write(out); await w.close();
 }
 $('writeXmp').onclick = async () => {
@@ -6277,6 +6481,201 @@ async function deskRawSource(it, o, opts) {
     return deskRawSrc;
   } catch { deskRawFailed(); return null; }
 }
+/* ---------- watermark (0.9.97) ----------
+   o.wm: { on, layout: 'corner' | 'tiled' | 'proof', kind: 'text' | 'logo', text, pos 0-8, color: 'white' | 'black' | 'auto',
+   shadow, angle (degrees, rising), gap 1-5, size and opacity kept per layout }. The "stamp" (the text or logo with its
+   shadow) is drawn once on a canvas; drawMark puts it on a web export or the preview, and the desktop program puts the
+   same stamp on the files it makes (src/watermark.rs), with the same geometry:
+   - size: percent of the photo's long side = the height of the letters (STAMP_UNIT stamp pixels) or of the logo;
+   - one corner: 2% of the long side in from the edges;
+   - Tiled and PROOF: copies centred on a staggered grid turned `angle` degrees about the photo's centre, WM_GAPS[gap]
+     letter heights apart. Text may hold {year}; empty text uses your copyright from Name and ©. Your logo is kept on this
+   computer (localStorage chimp-logo), at most 1200 px. */
+const WM_GAPS = [0, 0.6, 1.0, 1.5, 2.2, 3.0];
+const markGap = m => m.layout === 'proof' ? 1 : m.gap;   // PROOF: its copies close together
+const STAMP_UNIT = 200;
+function cleanMark(m) {
+  const d = clone(WEB_DEF.wm); m = m && typeof m === 'object' ? m : {};
+  if (typeof m.on === 'boolean') d.on = m.on;
+  if (['corner', 'tiled', 'proof'].includes(m.layout)) d.layout = m.layout;
+  if (['text', 'logo'].includes(m.kind)) d.kind = m.kind;
+  if (!window.FV_DESKTOP) d.kind = 'text';   // your logo: in the desktop program (0.9.98)
+  if (typeof m.text === 'string') d.text = m.text.slice(0, 80);
+  if (Number.isInteger(+m.pos) && +m.pos >= 0 && +m.pos <= 8) d.pos = +m.pos;
+  if (['white', 'black', 'auto'].includes(m.color)) d.color = m.color;
+  if (typeof m.shadow === 'boolean') d.shadow = m.shadow;
+  if (Number.isFinite(+m.angle)) d.angle = Math.max(-45, Math.min(45, Math.round(+m.angle)));
+  if ([1, 2, 3, 4, 5].includes(+m.gap)) d.gap = +m.gap;
+  for (const k of ['corner', 'tiled', 'proof']) {
+    if (m.size && Number.isFinite(+m.size[k])) d.size[k] = Math.max(1, Math.min(25, +m.size[k]));
+    if (m.opacity && Number.isFinite(+m.opacity[k])) d.opacity[k] = Math.max(5, Math.min(100, Math.round(+m.opacity[k])));
+  }
+  return d;
+}
+let wmLogo = null, wmLogoKey = '';   // the logo as a canvas, and a key for the stamp cache
+function wmLogoLoad() {
+  let url = ''; try { url = localStorage.getItem('chimp-logo') || ''; } catch {}
+  if (!url) { wmLogo = null; wmLogoKey = ''; return Promise.resolve(null); }
+  if (wmLogo && wmLogoKey === url.length + ':' + url.slice(-40)) return Promise.resolve(wmLogo);
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); wmLogo = c; wmLogoKey = url.length + ':' + url.slice(-40); res(c); };
+    im.onerror = () => { wmLogo = null; res(null); };
+    im.src = url;
+  });
+}
+$('wmLogoBtn').onclick = () => { if (window.FV_DESKTOP) $('wmLogoIn').click(); };
+$('wmLogoIn').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), im = new Image();
+    await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('That file isn’t an image FledgeView can read.')); im.src = url; });
+    let w = im.naturalWidth || 600, h = im.naturalHeight || 300; const k = Math.min(1, 1200 / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+    const data = c.toDataURL('image/png');
+    try { localStorage.setItem('chimp-logo', data); } catch { throw new Error('That logo is too large to keep. Try a smaller PNG.'); }
+    stampCache.clear(); await wmLogoLoad();
+    S.web.wm.kind = 'logo'; fillMarkForm(S.web); readWebForm(); schedulePreview();
+  } catch (err) { webStatus((err && err.message) || 'Couldn’t use that logo.'); }
+};
+function fillMarkForm(o) {
+  const m = o.wm = cleanMark(o.wm);
+  $('wmOn').checked = m.on;
+  document.querySelectorAll('[name=wmLayout]').forEach(r => r.checked = r.value === m.layout);
+  { const o = $('wmKind').querySelector('[value=logo]'); o.disabled = !window.FV_DESKTOP; o.textContent = window.FV_DESKTOP ? 'Your logo (PNG)' : 'Your logo: in the desktop program'; }
+  $('wmKind').value = m.kind; $('wmText').value = m.text; $('wmPos').value = String(m.pos);
+  $('wmAngle').value = m.angle; $('wmGap').value = String(m.gap); $('wmColor').value = m.color; $('wmShadow').checked = m.shadow;
+  $('wmSize').value = m.size[m.layout]; $('wmOpacity').value = m.opacity[m.layout];
+  syncMarkUi(m);
+}
+function readMarkForm(o) {
+  const m = o.wm = cleanMark(o.wm), was = m.layout;
+  m.on = $('wmOn').checked;
+  const r = document.querySelector('[name=wmLayout]:checked'); if (r) m.layout = r.value;
+  m.kind = $('wmKind').value; m.text = $('wmText').value.slice(0, 80); m.pos = +$('wmPos').value;
+  m.angle = +$('wmAngle').value; m.gap = +$('wmGap').value; m.color = $('wmColor').value; m.shadow = $('wmShadow').checked;
+  if (m.layout === was) { m.size[m.layout] = +$('wmSize').value; m.opacity[m.layout] = +$('wmOpacity').value; }
+  else { $('wmSize').value = m.size[m.layout]; $('wmOpacity').value = m.opacity[m.layout]; }   // each layout keeps its own size and strength
+  syncMarkUi(m);
+}
+function syncMarkUi(m) {
+  const proof = m.layout === 'proof', logo = m.kind === 'logo' && !proof;
+  for (const id of ['wmKindRow', 'wmPosRow', 'wmAngleRow', 'wmGapRow', 'wmTextRow', 'wmColorRow']) $(id).classList.toggle('wmoff', !m.on);
+  $('wmKindRow').hidden = proof; $('wmTextRow').hidden = proof || logo; $('wmLogoBtn').hidden = !logo;
+  $('wmPosRow').hidden = m.layout !== 'corner'; $('wmAngleRow').hidden = m.layout === 'corner'; $('wmGapRow').hidden = m.layout !== 'tiled';
+  $('wmColorRow').hidden = logo;
+  $('wmAngleV').textContent = m.angle === 0 ? 'Level' : `${Math.abs(m.angle)}° ${m.angle > 0 ? 'rising' : 'falling'}`;
+  $('wmSizeV').textContent = `${+$('wmSize').value}%`; $('wmOpacityV').textContent = `${+$('wmOpacity').value}%`;
+  let note = '';
+  if (proof) note = 'PROOF in large letters across each photo: for client previews. Your text, logo and the other layouts’ settings are kept.';
+  else if (logo && !(() => { try { return localStorage.getItem('chimp-logo'); } catch { return ''; } })()) note = 'Choose your logo: a PNG with a see-through background works best.';
+  else if (!logo && !rClean(m.text, 80) && !rightsFor({}, { ...(S.rights || {}), on: true })) note = 'Type the text, or set your Name and © (below) and it’s used here.';
+  else if (m.layout === 'tiled') note = 'Tiled across the photo makes it much harder to crop or clone out. No watermark is impossible to remove, so it’s best for previews and proofs.';
+  $('wmNote').textContent = note; $('wmNote').hidden = !note || !m.on;
+}
+/* the words a photo gets: PROOF, your text ({year} = the year it was taken), or your copyright from Name and © */
+function markText(it, m) {
+  if (m.layout === 'proof') return 'PROOF';
+  const t = rClean(m.text, 80);
+  if (t) return t.replace(/\{year\}/gi, yearOf(it && it.meta));
+  const rt = rightsFor(it && it.meta, { ...(S.rights || {}), on: true });
+  return rt ? (rt.copyright || rt.creator) : '';
+}
+const stampCache = new Map();
+/* the stamp: { c (canvas), unit, pad } for the text (light or dark) or the logo; null when there's nothing to show */
+async function stampFor(it, m, dark) {
+  const logo = m.kind === 'logo' && m.layout !== 'proof';
+  const text = logo ? '' : markText(it, m);
+  if (!logo && !text) return null;
+  if (logo && !(await wmLogoLoad())) return null;
+  const key = [logo ? 'logo:' + wmLogoKey : 'text:' + text, m.layout === 'proof' ? 'p' : '', dark ? 'd' : 'l', m.shadow ? 's' : ''].join('|');
+  if (stampCache.has(key)) return stampCache.get(key);
+  const U = STAMP_UNIT, pad = Math.round(U * 0.3);
+  const c = document.createElement('canvas'); const x = c.getContext('2d');
+  let unit;
+  const shadow = ctx => { if (!m.shadow) return; ctx.shadowColor = dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.55)'; ctx.shadowBlur = U * 0.09; ctx.shadowOffsetY = U * 0.025; };
+  if (logo) {
+    const k = U * 2 / wmLogo.height;   // the logo at 400 px tall in the stamp
+    const lw = Math.max(1, Math.round(wmLogo.width * k)), lh = Math.round(U * 2);
+    c.width = lw + pad * 2; c.height = lh + pad * 2;
+    shadow(x); x.imageSmoothingQuality = 'high'; x.drawImage(wmLogo, pad, pad, lw, lh);
+    unit = lh;
+  } else {
+    const proof = m.layout === 'proof';
+    const font = proof ? `600 ${U}px "Barlow Condensed", Barlow, "Arial Narrow", sans-serif` : `600 ${U}px Barlow, "Segoe UI", Arial, sans-serif`;
+    try { await document.fonts.load(font, text); } catch {}
+    const setup = ctx => { ctx.font = font; if ('letterSpacing' in ctx) ctx.letterSpacing = proof ? `${Math.round(U * 0.12)}px` : '0px'; ctx.textBaseline = 'alphabetic'; };
+    setup(x);
+    const mt = x.measureText(text);
+    const asc = Math.ceil(mt.actualBoundingBoxAscent || U * 0.72), desc = Math.ceil(mt.actualBoundingBoxDescent || U * 0.2);
+    const left = Math.ceil(mt.actualBoundingBoxLeft || 0), width = Math.ceil((mt.actualBoundingBoxRight || mt.width) + left);
+    c.width = Math.min(16000, width + pad * 2); c.height = asc + desc + pad * 2;
+    setup(x); shadow(x); x.fillStyle = dark ? '#141414' : '#ffffff';
+    x.fillText(text, pad + left, pad + asc);
+    unit = asc + desc;   // the letters' height
+  }
+  const st = { c, unit, pad };
+  if (stampCache.size > 40) stampCache.clear();
+  stampCache.set(key, st);
+  return st;
+}
+const lumaOf = (cv, x0, y0, w, h) => {
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); w = Math.max(1, Math.min(cv.width - x0, Math.ceil(w))); h = Math.max(1, Math.min(cv.height - y0, Math.ceil(h)));
+  if (w <= 0 || h <= 0) return 0;
+  const step = Math.max(1, Math.floor(Math.sqrt(w * h / 40000)));
+  const d = cv.getContext('2d').getImageData(x0, y0, w, h).data; let t = 0, n = 0;
+  for (let y = 0; y < h; y += step) for (let xx = 0; xx < w; xx += step) { const i = (y * w + xx) * 4; t += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; }
+  return t / Math.max(1, n) / 255;
+};
+/* where the stamp goes on a w x h photo (the same sums as place() in src/watermark.rs) */
+function markPlace(m, st, w, h) {
+  const long = Math.max(w, h), k = (m.size[m.layout] / 100 * long) / st.unit;
+  const tw = Math.max(1, Math.round(st.c.width * k)), th = Math.max(1, Math.round(st.c.height * k)), mg = 0.02 * long, pad = st.pad * k;
+  const col = m.pos % 3, row = Math.floor(m.pos / 3);
+  const x = col === 0 ? mg - pad : col === 1 ? (w - tw) / 2 : w - mg - tw + pad;
+  const y = row === 0 ? mg - pad : row === 1 ? (h - th) / 2 : h - mg - th + pad;
+  return { k, tw, th, x: Math.round(x), y: Math.round(y) };
+}
+async function drawMark(cv, it, m) {
+  const logo = m.kind === 'logo' && m.layout !== 'proof';
+  let st = await stampFor(it, m, !logo && m.color === 'black');
+  if (!st) return;
+  const w = cv.width, h = cv.height, pl = markPlace(m, st, w, h), tiled = m.layout !== 'corner';
+  if (!logo && m.color === 'auto') {
+    const l = tiled ? lumaOf(cv, 0, 0, w, h) : lumaOf(cv, pl.x, pl.y, pl.tw, pl.th);
+    if (l > 0.62) st = await stampFor(it, m, true);
+  }
+  const x = cv.getContext('2d');
+  x.save(); x.globalAlpha = m.opacity[m.layout] / 100; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  if (!tiled) x.drawImage(st.c, pl.x, pl.y, pl.tw, pl.th);
+  else {
+    const gap = st.unit * pl.k * WM_GAPS[markGap(m)], px = pl.tw + 2 * gap, py = pl.th + 2 * gap;
+    x.translate(w / 2, h / 2); x.rotate(-m.angle * Math.PI / 180);
+    const R = Math.hypot(w, h) / 2 + Math.max(pl.tw, pl.th);
+    const rows = Math.ceil(R / py) + 1, cols = Math.ceil(R / px) + 2;
+    for (let r = -rows; r <= rows; r++) {
+      const off = ((r % 2) + 2) % 2 === 1 ? px / 2 : 0;
+      for (let c = -cols; c <= cols; c++) x.drawImage(st.c, c * px + off - pl.tw / 2, r * py - pl.th / 2, pl.tw, pl.th);
+    }
+  }
+  x.restore();
+}
+/* the watermark for the desktop program: the stamp as a PNG (cached), and the settings */
+const stampPng = new WeakMap();
+async function pngOf(st) {
+  if (stampPng.has(st)) return stampPng.get(st);
+  const b = await new Promise(r => st.c.toBlob(r, 'image/png'));
+  const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
+  const v = btoa(s); stampPng.set(st, v); return v;
+}
+async function markForProgram(it, m) {
+  const logo = m.kind === 'logo' && m.layout !== 'proof';
+  const st = await stampFor(it, m, !logo && m.color === 'black');
+  if (!st) return null;
+  const dark = !logo && m.color === 'auto' ? await stampFor(it, m, true) : null;
+  return { png: await pngOf(st), png_dark: dark ? await pngOf(dark) : null, unit: st.unit, pad: st.pad, layout: m.layout, pos: m.pos,
+    size: m.size[m.layout], opacity: m.opacity[m.layout] / 100, angle: m.angle, gap: markGap(m) };
+}
 async function renderWeb(it, o, opts = {}) {
   await getMeta(it);
   const dsrc = opts.raw && deskRaw(it) ? await deskRawSource(it, o, opts) : null;
@@ -6351,6 +6750,7 @@ async function renderWeb(it, o, opts = {}) {
     }
     x.putImageData(id, 0, 0);
   }
+  if (o.wm && o.wm.on) await drawMark(c, it, o.wm);
   if (!o.bar) return { canvas: c, w: tw, h: th, crop };
   const text = barText(it, o), right = (o.text || '').trim();
   let fs = fsFor(tw, o);
@@ -6426,9 +6826,12 @@ async function exportOne(it, o, opts = {}) {
     const patched = seg && patchExif(seg, r.canvas.width, r.canvas.height, o.meta === 'nogps', rightsOn());
     if (patched) blob = await injectExif(blob, patched);
   }
-  if (type === 'image/jpeg' && rightsOn()) {
-    if (!it.meta) { try { await getMeta(it); } catch {} }
-    const rt = rightsFor(it.meta); if (rt) blob = await injectXmp(blob, xmpSeg(rt));
+  if (type === 'image/jpeg') {
+    const w = o.meta !== 'none' ? kwOf(it) : null, wOk = hasWords(w);   // your caption and keywords go with the camera data
+    if (rightsOn() || wOk) {
+      if (!it.meta) { try { await getMeta(it); } catch {} }
+      const rt = rightsFor(it.meta); if (rt || wOk) blob = await injectXmp(blob, xmpSeg(rt, wOk ? w : null));
+    }
   }
   return { blob, ext, w: r.w, h: r.h, canvas: r.canvas, crop: r.crop };
 }
@@ -6519,6 +6922,7 @@ function fillWebForm() {
   }
   box.querySelectorAll('input').forEach(cb => cb.checked = !!o.fields[cb.dataset.k]);
   $('wText').value = o.text; $('wColor').value = o.color; $('wTsize').value = o.tsize;
+  fillMarkForm(o);
   $('wMeta').value = o.meta; $('wPattern').value = o.pattern; $('wSeqStart').value = o.seqStart; $('wSeqDigits').value = o.seqDigits;
   syncWebUi();
   syncWebOut();
@@ -6533,12 +6937,13 @@ function readWebForm() {
   $('wAllRows').querySelectorAll('[data-all]').forEach(cb => o.allShapes[cb.dataset.all] = cb.checked);
   $('wAllRows').querySelectorAll('[data-allbar]').forEach(cb => o.allBar[cb.dataset.allbar] = cb.checked);
   o.allFolders = $('wAllFolders').checked;
+  readMarkForm(o);
   o.meta = $('wMeta').value; o.pattern = $('wPattern').value; o.seqStart = Math.max(0, parseInt($('wSeqStart').value, 10) || 0); o.seqDigits = $('wSeqDigits').value;
   if (!$('wFolder').hidden) o.folder = cleanFolder($('wFolder').value) || o.folder;
   saveS(); syncWebUi(); syncWebOut();
 }
 /* ---------- export presets: saved settings (never photos or crops), shareable as .fvpreset files ---------- */
-const PRESET_KEYS = ['shape', 'allShapes', 'allBar', 'allFolders', 'size', 'custom', 'fmt', 'q', 'sharp', 'bar', 'fields', 'text', 'color', 'tsize', 'meta', 'pattern', 'seqStart', 'seqDigits', 'framed'];
+const PRESET_KEYS = ['shape', 'allShapes', 'allBar', 'allFolders', 'size', 'custom', 'fmt', 'q', 'sharp', 'bar', 'fields', 'text', 'color', 'tsize', 'meta', 'pattern', 'seqStart', 'seqDigits', 'framed', 'wm'];
 const clone = v => JSON.parse(JSON.stringify(v));
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((a, kk) => (a[kk] = x[kk], a), {}) : x);
 /* since 0.9.83 a preset can also say which photos and where they go: the built-ins and presets saved in the merged window do */
@@ -6548,7 +6953,11 @@ const BUILTIN_EXPORTS = [
   { name: 'Web JPEGs of my picks', builtin: true, s: { shape: 'orig', framed: false, size: '2048', fmt: 'jpeg', q: 85, sharp: '0.7', bar: false, meta: 'nogps', pattern: '{name}', src: 'picks', out: 'preset', folder: '_web' } },
   { name: 'Full-size JPEGs of everything', builtin: true, s: { shape: 'orig', framed: false, size: 'orig', fmt: 'jpeg', q: 92, sharp: '0', bar: false, meta: 'all', pattern: '{name}', src: 'all', out: 'preset', folder: '_jpeg' } },
   { name: '16-bit TIFFs of my picks', builtin: true, s: { shape: 'orig', framed: false, size: 'orig', fmt: 'tiff', q: 92, sharp: '0', bar: false, meta: 'all', pattern: '{name}', src: 'picks', out: 'preset', folder: '_tiff' } },
+  /* 0.9.97: proofs to send a client (desktop program only, 0.9.98): smaller JPEGs with PROOF across them, location removed, in their own folder */
+  { name: 'Client proofs', builtin: true, desk: true, s: { shape: 'orig', framed: false, size: '1600', fmt: 'jpeg', q: 82, sharp: '0.35', bar: false, meta: 'nogps', pattern: '{name}', src: 'picks', out: 'preset', folder: '_proofs', wm: { ...clone(WEB_DEF.wm), on: true, layout: 'proof' } } },
 ];
+/* the built-ins without a watermark say so, so choosing one turns a watermark off */
+for (const p of BUILTIN_EXPORTS) if (!p.s.wm) p.s.wm = clone(WEB_DEF.wm);
 function cleanPreset(src) {
   const d = pickPreset(WEB_DEF), s = src && typeof src === 'object' ? src : {};
   const opt = id => [...$(id).options].map(o => o.value);
@@ -6572,6 +6981,7 @@ function cleanPreset(src) {
   if (Number.isFinite(+s.seqStart)) d.seqStart = Math.min(999999, Math.max(0, Math.round(+s.seqStart)));
   if (opt('wSeqDigits').includes(String(s.seqDigits))) d.seqDigits = String(s.seqDigits);
   if (typeof s.framed === 'boolean') d.framed = s.framed;
+  d.wm = cleanMark(s.wm);
   for (const k of PRESET_EXTRA) delete d[k];
   if (['current', 'view', 'all', 'picks', 'sel'].includes(s.src)) d.src = s.src;
   if (['preset', 'ask', 'fixed'].includes(s.out)) d.out = s.out;
@@ -6601,7 +7011,7 @@ function renderPresetMenu() {
   for (const [label, list] of [['Built in', BUILTIN_EXPORTS], ['Yours', S.presets]]) {
     if (!list.length) continue;
     const g = document.createElement('optgroup'); g.label = label;
-    for (const q of list) { const op = document.createElement('option'); op.value = q.name; op.textContent = q.name + (q === p && modified ? ' (modified)' : ''); if (q.builtin && !deskHas('plans') && q.s.fmt === 'tiff') { op.disabled = true; op.textContent += ': in the desktop program'; } g.append(op); }
+    for (const q of list) { const op = document.createElement('option'); op.value = q.name; op.textContent = q.name + (q === p && modified ? ' (modified)' : ''); if (q.builtin && ((!deskHas('plans') && q.s.fmt === 'tiff') || (q.desk && !window.FV_DESKTOP))) { op.disabled = true; op.textContent += ': in the desktop program'; } g.append(op); }
     sel.append(g);
   }
   sel.value = p ? p.name : '';
@@ -6612,7 +7022,8 @@ function renderPresetMenu() {
   $('wPresetMenu').querySelectorAll('[data-p=rename],[data-p=delete]').forEach(b => { b.disabled = !p || !!p.builtin; b.title = p && p.builtin ? 'Built-in presets can\u2019t be renamed or deleted' : ''; });
 }
 function applyPreset(name) {
-  const p = allPresets().find(q => q.name === name);
+  let p = allPresets().find(q => q.name === name);
+  if (p && p.desk && !window.FV_DESKTOP) p = null;   // a desktop-program preset
   S.presetCur = p ? p.name : '';
   if (p) Object.assign(S.web, clone(p.s));
   saveS(); fillWebForm(); syncWebUi(); renderPreview();
@@ -9136,7 +9547,7 @@ $('dofUse').onclick = async () => {
 
 /* ---------- help ---------- */
 const KEYS = [
-  ['H', 'In Compare: hold this frame on the right while the arrows step through the rest; H on the left frame makes it the new held one, and H on the held frame releases it'], ['Shift + P', 'Keep this frame and reject the rest of its burst (your picks stay); Shift + U undoes it'], ['V', 'Photo view: just the photo, filling the screen (Esc returns)'], ['R', 'Crop and straighten panel'], ['K', 'Keep the sharpest frame of the burst, reject the rest (desktop program)'], ['O', 'Open or close a collapsed burst (desktop program)'], ['Ctrl + Z', 'Undo the last crop or adjustment on this photo (Cmd + Z on a Mac)'], ['← →', 'Previous or next photo'], ['↑ ↓', 'Up or down a row in the grid'], ['Home  End', 'First or last photo'],
+  ['H', 'In Compare: hold this frame on the right while the arrows step through the rest; H on the left frame makes it the new held one, and H on the held frame releases it'], ['Shift + P', 'Keep this frame and reject the rest of its burst (your picks stay); Shift + U undoes it'], ['V', 'Photo view: just the photo, filling the screen (Esc returns)'], ['R', 'Crop and straighten panel'], ['T', 'Caption and keywords, for this photo or the selected ones'], ['K', 'Keep the sharpest frame of the burst, reject the rest (desktop program)'], ['O', 'Open or close a collapsed burst (desktop program)'], ['Ctrl + Z', 'Undo the last crop or adjustment on this photo (Cmd + Z on a Mac)'], ['← →', 'Previous or next photo'], ['↑ ↓', 'Up or down a row in the grid'], ['Home  End', 'First or last photo'],
   ['1 – 5', 'Star rating (press again to clear)'], ['0', 'Clear stars'], ['P', 'Pick'], ['X', 'Reject'], ['U', 'Clear flag'],
   ['W', 'In Adjust: pick neutral (click something gray or white to set the white balance)'], ['Z', 'Zoom in or back to fit'], ['+  −', 'Zoom in or out'], ['B', 'Blinkies: blown highlights (red) and crushed blacks (blue)'], ['E', 'Focus peaking'], ['G', 'Grid: 2 to 36 photos at a time, with Focus zoom and a loupe (in Frame mode and the export crop: composition guides)'], ['J', 'In Adjust: show or hide clipping (red highlights, blue blacks)'], ['\\', 'In Adjust: hold to see the original'],
   ['A', 'Focus point'], ['C', 'Compare with the next frame'], ['Q', '4-up view: click a photo to select it, P picks it and loads the next four, ← → move four at a time'], ['I', 'Change info display'], ['F', 'Full screen'], ['?', 'This list'],
@@ -9213,6 +9624,7 @@ document.addEventListener('keydown', e => {
   else if ((k === 'k' || k === 'K') && deskHas('bursts') && on('bursts')) keepBest(rateTarget() || cur());
   else if ((k === 'o' || k === 'O') && bsfOn()) toggleBurst(cur());
   else if (k === 'r' || k === 'R') openPanel('crop');
+  else if (k === 't' || k === 'T') { e.preventDefault(); openKw(); }
   else if (on('cull') && it) {
     const t = rateTarget(), adv = !state.show.quad;
     if (/^[0-5]$/.test(k)) { const n = +k; setCull(t, { r: n && cullOf(t).r === n ? 0 : n }, adv); }
@@ -9358,8 +9770,27 @@ $('csvBtn').onclick = () => $('copyCsv').click();
 $('csvDlBtn').onclick = () => $('dlCsv').click();
 $('aboutBtn').onclick = () => $('aboutDlg').showModal();
 /* ---------- version and release notes ---------- */
-const VERSION = '0.9.96 beta';
+const VERSION = '0.9.99 beta';
 const RELEASES = [
+  { v: '0.9.99 beta', date: 'December 2026', groups: [
+    ['New', [
+      'Desktop program: Edit in… finds RAWmakase, the free open-source raw editor, and opens the raw file itself there (RAWmakase keeps its edits in its own catalog and never changes the photo). You can still send it a 16-bit TIFF with your edits instead.',
+    ]],
+  ] },
+  { v: '0.9.98 beta', date: 'November 2026', groups: [
+    ['Changed', [
+      'Contact sheets, the Client proofs preset and a logo watermark are now features of the FledgeView desktop program. The website keeps the text watermark, PROOF, and captions and keywords.',
+    ]],
+  ] },
+  { v: '0.9.97 beta', date: 'November 2026', groups: [
+    ['New', [
+      'Watermark: in the Export window, put your text (or, in the desktop program, your own logo as a PNG) on the photo, in one corner or tiled on a diagonal across it, with size, strength, colour and a soft shadow. It’s saved with each export preset.',
+      'PROOF: one click puts PROOF in large letters across each photo. In the desktop program, the new built-in preset Client proofs makes 1600 px JPEGs with PROOF and no location, in a _proofs folder.',
+      'Desktop program: Contact sheet (Export → Contact sheet…), a PDF page of small photos with file name, stars and date under each (camera settings, caption and numbers if you like), on Letter or A4, ready to print or email.',
+      'Caption and keywords (Cull ▾, or press T): for one photo or a whole selection. They’re written to raw files’ .xmp sidecars for Lightroom and into exported JPEGs and TIFFs. Keywords Lightroom already wrote are picked up.',
+      'Filter by keyword, including “No keywords” to find the photos you haven’t tagged yet. Photos with keywords show a small teal dot.',
+    ]],
+  ] },
   { v: '0.9.96 beta', date: 'November 2026', groups: [
     ['New', [
       'Your name and copyright: set them once (Export → Name and ©, or Import → Name and ©). FledgeView writes them into every JPEG it exports, even with Metadata set to Remove all, and into the .xmp sidecars of raw files it imports, which Lightroom reads. {year} becomes the year each photo was taken.',
@@ -10111,7 +10542,8 @@ function setSort(v) {
 $('sortSel').value = S.sort || 'name';
 $('sortSel').onchange = e => setSort(e.target.value);
 /* ---------- filters by lens, camera, and file type ---------- */
-state.lensF = ''; state.camF = ''; state.typeF = '';
+state.lensF = ''; state.camF = ''; state.typeF = ''; state.kwF = '';
+const KW_NONE = '\u0001none';
 function lensKeyOf(it) {
   if (!it.meta) return null;
   const [lens, tc] = lensFolders(it, 'short', true);
@@ -10131,6 +10563,7 @@ function passMetaFilters(it) {
   if (state.typeF && typeKeyOf(it) !== state.typeF) return false;
   if (state.lensF && lensKeyOf(it) !== state.lensF) return false;
   if (state.camF && camKeyOf(it) !== state.camF) return false;
+  if (state.kwF) { const k = (kwOf(it) || { k: [] }).k; if (state.kwF === KW_NONE ? k.length : !k.includes(state.kwF)) return false; }
   return true;
 }
 function fillFilter(sel, allLabel, counts, current) {
@@ -10154,10 +10587,16 @@ function refreshFilterOptions() {
   const nL = fillFilter($('fLens'), pending ? `All lenses (reading ${pending.toLocaleString()}…)` : 'All lenses', lens, state.lensF);
   const nC = fillFilter($('fCam'), 'All cameras', cam, state.camF);
   const nT = fillFilter($('fType'), 'All file types', type, state.typeF);
+  { const kw = new Map(); let none = 0;
+    for (const it of state.items) { const w = kwOf(it); if (!w || !w.k.length) { none++; continue; } for (const k of new Set(w.k)) kw.set(k, (kw.get(k) || 0) + 1); }
+    if (state.kwF && state.kwF !== KW_NONE && !kw.has(state.kwF)) state.kwF = '';
+    const sel = $('fKw'); fillFilter(sel, 'All keywords', kw, state.kwF);
+    if (kw.size && none) { const o = document.createElement('option'); o.value = KW_NONE; o.textContent = `No keywords (${none.toLocaleString()})`; sel.append(o); if (state.kwF === KW_NONE) { sel.value = KW_NONE; sel.classList.add('on'); } }
+    sel.hidden = !kw.size && !state.kwF; }
   $('fCam').hidden = nC < 2 && !state.camF; $('fType').hidden = nT < 2 && !state.typeF;
   $('fLens').hidden = nL < 2 && !state.lensF;
-  $('sideFilter').hidden = $('fLens').hidden && $('fCam').hidden && $('fType').hidden;
-  $('fClear').hidden = !(state.lensF || state.camF || state.typeF);
+  $('sideFilter').hidden = $('fLens').hidden && $('fCam').hidden && $('fType').hidden && $('fKw').hidden;
+  $('fClear').hidden = !(state.lensF || state.camF || state.typeF || state.kwF);
 }
 let filterTimer = 0;
 function scheduleFilterRefresh() {
@@ -10172,7 +10611,8 @@ function setMetaFilter(which, v) {
 $('fLens').onchange = e => setMetaFilter('lensF', e.target.value);
 $('fCam').onchange = e => setMetaFilter('camF', e.target.value);
 $('fType').onchange = e => setMetaFilter('typeF', e.target.value);
-$('fClear').onclick = () => { state.lensF = state.camF = state.typeF = ''; rebuildView(cur()); refreshFilterOptions(); };
+$('fKw').onchange = e => setMetaFilter('kwF', e.target.value);
+$('fClear').onclick = () => { state.lensF = state.camF = state.typeF = state.kwF = ''; rebuildView(cur()); refreshFilterOptions(); };
 function openSortDlg() {
   if (document.querySelector('dialog[open]')) return;
   const v = S.sort || 'name';
@@ -10343,6 +10783,239 @@ $('gLogo').onchange = async e => {
 };
 $('gLogoClear').onclick = () => { S.gal.logo = ''; saveS(); fillGalForm(); galPreview(); };
 function openGallery() { fillGalForm(); $('galStatus').textContent = ''; $('galDlg').showModal(); galPreview(); }
+/* ---------- Contact sheet (0.9.97): a PDF of small photos ----------
+   S.cs: { which, title, paper, orient, across, f: { name, stars, date, camera, caption, num }, footer }. One layout
+   (csLayout, in points) is drawn twice: on the preview canvas, and into a PDF this page writes itself (Helvetica, the
+   photos as JPEGs), so it works the same on the website and in the desktop program, with no printer setup. */
+const CS_DEF = { which: 'picks', title: '', paper: 'letter', orient: 'portrait', across: 4, f: { name: true, stars: true, date: true, camera: false, caption: false, num: false }, footer: true };
+const CS_PAPER = { letter: [612, 792], a4: [595.28, 841.89] };
+function csPrefs() {
+  const c = S.cs && typeof S.cs === 'object' ? S.cs : {}, d = clone(CS_DEF);
+  if (['picks', 'stars3', 'sel', 'view', 'all'].includes(c.which)) d.which = c.which;
+  if (typeof c.title === 'string') d.title = c.title.slice(0, 120);
+  if (CS_PAPER[c.paper]) d.paper = c.paper;
+  if (['portrait', 'landscape'].includes(c.orient)) d.orient = c.orient;
+  if (Number.isInteger(+c.across) && +c.across >= 2 && +c.across <= 8) d.across = +c.across;
+  if (c.f && typeof c.f === 'object') for (const k of Object.keys(d.f)) if (typeof c.f[k] === 'boolean') d.f[k] = c.f[k];
+  if (typeof c.footer === 'boolean') d.footer = c.footer;
+  return (S.cs = d);
+}
+function csSources() {
+  const src = webSources();
+  return { picks: src.picks, stars3: state.items.filter(i => cullOf(i).r >= 3), sel: src.sel, view: state.view, all: state.items };
+}
+const csNames = { picks: 'Picks', stars3: '3 stars and up', sel: 'Selected', view: 'Photos shown', all: 'All loaded photos' };
+function csTitleDefault() { const it = state.items[0]; return (it && (it.home && it.home.name || it.dir && it.dir.name)) || 'Contact sheet'; }
+/* Windows-1252 for the PDF's Helvetica; anything else becomes ? */
+const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+const winAnsi = t => [...String(t)].map(ch => { const c = ch.codePointAt(0); return c < 0x80 || (c >= 0xA0 && c <= 0xFF) ? ch : CP1252[c] ? String.fromCharCode(CP1252[c]) : '?'; }).join('');
+let csMeasure = null;
+const csWidth = (t, size, bold) => { if (!csMeasure) csMeasure = document.createElement('canvas').getContext('2d'); csMeasure.font = `${bold ? 'bold ' : ''}${size}px Helvetica, Arial, sans-serif`; return csMeasure.measureText(t).width; };
+const csFit = (t, size, w, bold) => { t = String(t || ''); if (csWidth(t, size, bold) <= w) return t; while (t && csWidth(t + '…', size, bold) > w) t = t.slice(0, -1); return t + '…'; };
+function csLines(it, o, n) {
+  const f = o.f, m = it.meta || {}, out = [], c = cullOf(it);
+  if (f.name || f.num) out.push({ t: (f.num ? `${n}. ` : '') + (f.name ? it.name : ''), bold: true });
+  if (f.stars) out.push({ stars: c.r, flag: c.f === 1 ? 'Pick' : c.f === -1 ? 'Rejected' : '' });
+  const d = m.DateTimeOriginal || m.CreateDate;
+  if (f.date && d instanceof Date && !isNaN(d)) out.push({ t: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) });
+  if (f.camera) { const t = barText(it, { fields: { camera: false, lens: false, focal: true, reach: false, shutter: true, aperture: true, iso: true, date: false, dist: false } }).replace(/ {3}· {3}/g, ' · '); if (t) out.push({ t }); }
+  if (f.caption) { const w = kwOf(it); if (w && w.c) out.push({ t: w.c }); }
+  return out;
+}
+/* pages of drawing steps, in points from the top left */
+function csLayout(items, o) {
+  let [pw, ph] = CS_PAPER[o.paper]; if (o.orient === 'landscape') [pw, ph] = [ph, pw];
+  const M = 36, gx = 12, gy = 14, cols = o.across, cw = (pw - 2 * M - (cols - 1) * gx) / cols;
+  const fs = Math.max(6, Math.min(9, 10.5 - cols * 0.55)), lh = fs * 1.3;
+  const nLines = Math.max(0, ['name', 'stars', 'date', 'camera', 'caption'].filter(k => o.f[k]).length + (o.f.num && !o.f.name ? 1 : 0));
+  const boxH = cw * 2 / 3, cellH = boxH + 4 + nLines * lh;
+  const top = M + 26, bottom = ph - M - (o.footer ? 18 : 0);
+  const rows = Math.max(1, Math.floor((bottom - top + gy) / (cellH + gy)));
+  const per = rows * cols, pages = [], total = Math.max(1, Math.ceil(items.length / per));
+  const title = (o.title || '').trim() || csTitleDefault();
+  const rt = rightsFor({ DateTimeOriginal: new Date() }, { ...(S.rights || {}), on: true });
+  for (let p = 0; p < total; p++) {
+    const ops = [];
+    ops.push({ t: 'text', x: M, y: M + 12, size: 14, bold: true, s: csFit(title, 14, pw - 2 * M - 90, true) });
+    ops.push({ t: 'text', x: pw - M, y: M + 12, size: 8.5, s: `${items.length.toLocaleString('en-US')} photo${items.length === 1 ? '' : 's'}`, right: true, gray: 0.4 });
+    ops.push({ t: 'line', x1: M, y1: M + 19, x2: pw - M, y2: M + 19 });
+    items.slice(p * per, (p + 1) * per).forEach((it, i) => {
+      const x = M + (i % cols) * (cw + gx), y = top + Math.floor(i / cols) * (cellH + gy);
+      ops.push({ t: 'img', x, y, w: cw, h: boxH, it });
+      let ly = y + boxH + 4 + fs;
+      for (const L of csLines(it, o, p * per + i + 1)) {
+        if (L.t != null) ops.push({ t: 'text', x, y: ly, size: fs, bold: !!L.bold, s: csFit(L.t, fs, cw, L.bold) });
+        else if (L.stars || L.flag) {
+          const r = fs * 0.42; let sx = x + r;
+          for (let k = 0; k < 5; k++) { ops.push({ t: 'star', cx: sx, cy: ly - fs * 0.34, r, on: k < L.stars }); sx += r * 2.3; }
+          if (L.flag) ops.push({ t: 'text', x: sx + r * 0.6, y: ly, size: fs, bold: L.flag === 'Pick', s: L.flag, gray: L.flag === 'Pick' ? 0 : 0.45 });
+        }
+        ly += lh;
+      }
+    });
+    if (o.footer) {
+      ops.push({ t: 'line', x1: M, y1: ph - M - 12, x2: pw - M, y2: ph - M - 12 });
+      if (rt) ops.push({ t: 'text', x: M, y: ph - M - 2, size: 8, s: csFit(rt.copyright || rt.creator, 8, pw - 2 * M - 80), gray: 0.4 });
+      ops.push({ t: 'text', x: pw - M, y: ph - M - 2, size: 8, s: `Page ${p + 1} of ${total}`, right: true, gray: 0.4 });
+    }
+    pages.push(ops);
+  }
+  return { pw, ph, pages, cols, rows };
+}
+const starPts = (cx, cy, r) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return pts; };
+/* each photo as a JPEG for its box: with its Quick finish and crop, about 200 dpi */
+const csThumbs = new Map();
+async function csThumb(it, wPt, hPt) {
+  const px = Math.min(1600, Math.round(Math.max(wPt, hPt) * 200 / 72)), key = it.key + '|' + px + '|' + stable(editOf(it) || {});
+  if (csThumbs.has(key)) return csThumbs.get(key);
+  const r = await renderWeb(it, { ...clone(WEB_DEF), shape: 'orig', framed: false, size: 'custom', custom: px, sharp: '0', bar: false, wm: { on: false } }, { fast: true });
+  const c = r.canvas, blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  const v = { c, w: c.width, h: c.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
+  if (csThumbs.size > 400) csThumbs.clear();
+  csThumbs.set(key, v); return v;
+}
+const csFitBox = (iw, ih, x, y, w, h) => { const k = Math.min(w / iw, h / ih), dw = iw * k, dh = ih * k; return [x + (w - dw) / 2, y + (h - dh) / 2, dw, dh]; };
+/* the PDF itself */
+function csPdf(L, pageImgs) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = x => { const b = typeof x === 'string' ? Uint8Array.from(x, ch => ch.charCodeAt(0) & 255) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); for (const b of [].concat(body)) put(b); put('\nendobj\n'); };
+  put('%PDF-1.4\n%âãÏÓ\n');
+  const nPages = L.pages.length, imgs = [];
+  pageImgs.forEach(list => list.forEach(im => { if (!imgs.includes(im.v)) imgs.push(im.v); }));
+  // 1 catalog, 2 pages, 3 Helvetica, 4 Helvetica-Bold, 5.. images, then page + content pairs
+  const imgNo = v => 5 + imgs.indexOf(v), pageNo = i => 5 + imgs.length + i * 2;
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${nPages} /Kids [${L.pages.map((_, i) => `${pageNo(i)} 0 R`).join(' ')}] >>`);
+  obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  imgs.forEach((v, i) => obj(5 + i, [`<< /Type /XObject /Subtype /Image /Width ${v.w} /Height ${v.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${v.jpeg.length} >>\nstream\n`, v.jpeg, '\nendstream']));
+  const f2 = n => (Math.round(n * 100) / 100).toString();
+  const esc = t => winAnsi(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  L.pages.forEach((ops, i) => {
+    let c = '';
+    const Y = y => f2(L.ph - y);
+    for (const op of ops) {
+      if (op.t === 'text') {
+        const w = op.right ? csWidth(op.s, op.size, op.bold) : 0;
+        c += `BT /F${op.bold ? 2 : 1} ${f2(op.size)} Tf ${f2(op.gray || 0)} g ${f2(op.x - w)} ${Y(op.y)} Td (${esc(op.s)}) Tj ET\n`;
+      } else if (op.t === 'line') c += `0.75 G 0.6 w ${f2(op.x1)} ${Y(op.y1)} m ${f2(op.x2)} ${Y(op.y2)} l S\n`;
+      else if (op.t === 'star') { const p = starPts(op.cx, op.cy, op.r); c += `${op.on ? '0.85 0.6 0.1 rg' : '0.82 g'} ${p.map(([x, y], k) => `${f2(x)} ${Y(y)} ${k ? 'l' : 'm'}`).join(' ')} h f\n`; }
+      else if (op.t === 'img') {
+        const im = pageImgs[i].find(q => q.op === op);
+        if (!im) { c += `0.9 g ${f2(op.x)} ${Y(op.y + op.h)} ${f2(op.w)} ${f2(op.h)} re f\n`; continue; }
+        const [x, y, w, h] = csFitBox(im.v.w, im.v.h, op.x, op.y, op.w, op.h);
+        c += `q ${f2(w)} 0 0 ${f2(h)} ${f2(x)} ${Y(y + h)} cm /Im${imgNo(im.v)} Do Q\n`;
+      }
+    }
+    const xo = [...new Set(pageImgs[i].map(q => imgNo(q.v)))].map(n => `/Im${n} ${n} 0 R`).join(' ');
+    obj(pageNo(i), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f2(L.pw)} ${f2(L.ph)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageNo(i) + 1} 0 R >>`);
+    obj(pageNo(i) + 1, [`<< /Length ${c.length} >>\nstream\n`, c, '\nendstream']);
+  });
+  const xref = len, n = 5 + imgs.length + nPages * 2;
+  put(`xref\n0 ${n}\n0000000000 65535 f \n`);
+  for (let k = 1; k < n; k++) put(String(offs[k]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Producer (FledgeView ${esc(VERSION)}) /Title (${esc(L.title || '')}) >> >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+let csItems = [], csToken = 0, csLast = null;
+function csFill() {
+  const o = csPrefs(), src = csSources(), sel = $('csWhich'); sel.innerHTML = '';
+  for (const k of ['picks', 'stars3', 'sel', 'view', 'all']) { if (k === 'sel' && !src.sel.length) continue; const op = document.createElement('option'); op.value = k; op.textContent = `${csNames[k]} (${src[k].length.toLocaleString()})`; sel.append(op); }
+  if (o.which === 'sel' && !src.sel.length) o.which = 'view';
+  if (o.which === 'picks' && !src.picks.length && !src.sel.length) o.which = 'view';
+  sel.value = o.which;
+  $('csTitle').value = o.title; $('csTitle').placeholder = csTitleDefault();
+  $('csPaper').value = o.paper; $('csOrient').value = o.orient; $('csAcross').value = o.across; $('csAcrossV').textContent = `${o.across} across`;
+  document.querySelectorAll('[data-cs]').forEach(cb => cb.checked = !!o.f[cb.dataset.cs]);
+  $('csFooter').checked = o.footer;
+}
+function csRead() {
+  const o = csPrefs();
+  o.which = $('csWhich').value; o.title = $('csTitle').value.slice(0, 120); o.paper = $('csPaper').value; o.orient = $('csOrient').value;
+  o.across = +$('csAcross').value; o.footer = $('csFooter').checked;
+  document.querySelectorAll('[data-cs]').forEach(cb => o.f[cb.dataset.cs] = cb.checked);
+  saveS(); $('csAcrossV').textContent = `${o.across} across`;
+}
+async function csPreview() {
+  const tok = ++csToken, o = csPrefs();
+  csItems = csSources()[o.which] || [];
+  const L = csLayout(csItems, o), cv = $('csCanvas'), k = 1.6;
+  cv.width = Math.round(L.pw * k); cv.height = Math.round(L.ph * k);
+  $('csInfo').textContent = csItems.length ? `${csItems.length.toLocaleString()} photo${csItems.length === 1 ? '' : 's'}, ${L.cols * L.rows} a page: ${L.pages.length} page${L.pages.length === 1 ? '' : 's'}. This is page 1.` : 'No photos to show. Choose other photos above.';
+  $('csGo').disabled = !csItems.length;
+  const draw = imgs => {
+    const x = cv.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, L.pw, L.ph);
+    for (const op of L.pages[0]) {
+      if (op.t === 'text') { x.font = `${op.bold ? 'bold ' : ''}${op.size}px Helvetica, Arial, sans-serif`; const g = Math.round((op.gray || 0) * 255); x.fillStyle = `rgb(${g},${g},${g})`; x.textAlign = op.right ? 'right' : 'left'; x.fillText(op.s, op.x, op.y); }
+      else if (op.t === 'line') { x.strokeStyle = '#bfbfbf'; x.lineWidth = 0.6; x.beginPath(); x.moveTo(op.x1, op.y1); x.lineTo(op.x2, op.y2); x.stroke(); }
+      else if (op.t === 'star') { x.fillStyle = op.on ? '#d99a1a' : '#d1d1d1'; x.beginPath(); starPts(op.cx, op.cy, op.r).forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); }
+      else if (op.t === 'img') { const v = imgs.get(op.it); if (v) { const [a, b, w, h] = csFitBox(v.w, v.h, op.x, op.y, op.w, op.h); x.drawImage(v.c, a, b, w, h); } else { x.fillStyle = '#e6e6e6'; x.fillRect(op.x, op.y, op.w, op.h); } }
+    }
+  };
+  const imgs = new Map(); draw(imgs);
+  for (const op of L.pages[0]) {
+    if (op.t !== 'img') continue;
+    try { imgs.set(op.it, await csThumb(op.it, op.w, op.h)); } catch {}
+    if (tok !== csToken) return;
+    draw(imgs);
+  }
+}
+let csTimer = 0;
+const csSoon = () => { clearTimeout(csTimer); csTimer = setTimeout(csPreview, 200); };
+$('csForm').addEventListener('input', () => { csRead(); csSoon(); });
+$('csForm').addEventListener('change', () => { csRead(); csSoon(); });
+/* contact sheets are a desktop program feature (0.9.98): on the website the button says so */
+if (!window.FV_DESKTOP) { const b = $('csOpen'); b.disabled = true; b.textContent = 'Contact sheet: in the desktop program'; b.title = 'Contact sheets (a printable PDF of your photos) are made by the FledgeView desktop program'; }
+function openContactSheet() {
+  if (!window.FV_DESKTOP) return;
+  if (!state.items.length) return toast('Open some photos first.');
+  csFill(); $('csStatus').textContent = ''; $('csShow').hidden = true; $('csProg').hidden = true; $('csGo').disabled = false;
+  $('csDlg').showModal(); csPreview();
+}
+$('csOpen').onclick = () => { $('webDlg').close(); openContactSheet(); };
+$('csDlg').addEventListener('close', () => { csToken++; });
+$('csGo').onclick = async () => {
+  const o = csPrefs(), items = csSources()[o.which] || [];
+  if (!items.length) return;
+  const L = csLayout(items, o); L.title = (o.title || '').trim() || csTitleDefault();
+  $('csGo').disabled = true; $('csProg').hidden = false; $('csShow').hidden = true;
+  const tok = ++csToken, pageImgs = [], n = items.length; let done = 0;
+  try {
+    for (const ops of L.pages) {
+      const list = [];
+      for (const op of ops) {
+        if (op.t !== 'img') continue;
+        try { list.push({ op, v: await csThumb(op.it, op.w, op.h) }); } catch {}
+        done++; $('csBarFill').style.width = (done / n * 100) + '%'; $('csStatus').textContent = `Making the contact sheet: ${done.toLocaleString()} of ${n.toLocaleString()}`;
+        if (tok !== csToken) return;
+      }
+      pageImgs.push(list);
+    }
+    const blob = csPdf(L, pageImgs);
+    const name = (cleanFolder(`Contact sheet - ${L.title}`) || 'Contact sheet') + '.pdf';
+    const home = items[0].home || items[0].dir;
+    let saved = '';
+    if (home && home.getFileHandle) {
+      try {
+        const fh = await home.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close();
+        saved = `${home.name}\\${name}`;
+        csLast = window.FV_DESKTOP && window.FV_DESKTOP.pathOf ? await window.FV_DESKTOP.pathOf(home).then(p => p ? joinPath(p, name) : null).catch(() => null) : null;
+        if (!csLast) { csLast = URL.createObjectURL(blob); }
+      } catch { saved = ''; }
+    }
+    if (!saved) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); csLast = a.href; }
+    $('csStatus').textContent = saved ? `Saved ${name} in ${home.name} (${L.pages.length} page${L.pages.length === 1 ? '' : 's'}).` : `Downloaded ${name} (${L.pages.length} page${L.pages.length === 1 ? '' : 's'}).`;
+    $('csShow').hidden = !csLast; $('csShow').textContent = window.FV_DESKTOP && csLast && !csLast.startsWith('blob:') ? 'Show file' : 'Open it';
+  } catch (e) { $('csStatus').textContent = 'Couldn’t make the contact sheet: ' + ((e && e.message) || e); }
+  finally { $('csGo').disabled = false; $('csProg').hidden = true; }
+};
+$('csShow').onclick = () => {
+  if (!csLast) return;
+  if (csLast.startsWith('blob:')) window.open(csLast, '_blank');
+  else if (window.FV_DESKTOP && window.FV_DESKTOP.reveal) window.FV_DESKTOP.reveal(csLast).catch(() => {});
+};
 $('galOpen').onclick = () => { $('webDlg').close(); openGallery(); };
 $('shareGal').onclick = openGallery;
 $('shareSocial').onclick = () => $('webBtn').click();
